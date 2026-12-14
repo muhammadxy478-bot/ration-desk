@@ -21,7 +21,7 @@
 - [x] 15 (R8): Write 3 status tests at the low limit: R8-a, R8-b, R8-c | Files: tests/01-families.test.ts | Done when: all 3 run and fail
 - [x] 16 (R8): Write 3 status tests at the high limit: R8-d, R8-e, R8-f | Files: tests/01-families.test.ts | Done when: all 3 run and fail
 - [x] 17 (R8): Write 3 status tests for no rounding and 20 members: R8-g, R8-h, R8-i | Files: tests/01-families.test.ts | Done when: all 3 run and fail
-- [ ] 18 (R8): Build the status from exact income / members, compared with 8000 and 12000 | Files: lib/ration-desk.ts | Done when: all 9 R8 tests pass, and R1-a and R6-a now pass too
+- [x] 18 (R8): Build the status from exact income / members, compared with 8000 and 12000 | Files: lib/ration-desk.ts | Done when: all 9 R8 tests pass, and R1-a and R6-a now pass too
 - [x] 19 (R9): Write 2 masking tests: R9-b, R9-c | Files: tests/01-families.test.ts | Done when: both run and fail
 - [ ] 20 (R9): Build maskCnic and use it in the duplicate message | Files: lib/ration-desk.ts | Done when: R9-b and R9-c pass
 - [ ] 21 (R10): Write 3 tests: R10-a, R10-b, R10-c | Files: tests/01-families.test.ts | Done when: the 3 tests pass; if one fails, fix the problem order or the message, not the test

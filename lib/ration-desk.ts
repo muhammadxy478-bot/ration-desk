@@ -79,6 +79,14 @@ function isIncome(value: number): boolean {
   return Number.isInteger(value) && value >= 0;
 }
 
+/** The status comes from income per person, exact and never rounded. */
+function statusFor(members: number, income: number): Status {
+  const perPerson = income / members;
+  if (perPerson <= 8000) return "eligible";
+  if (perPerson <= 12000) return "review";
+  return "not_eligible";
+}
+
 /** Reads the family list from saved data. A missing or broken list means an empty one. */
 function readFamilies(saved: unknown): Family[] {
   if (typeof saved !== "object" || saved === null) return [];
@@ -135,8 +143,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       cnic,
       phone,
       area,
-      // The income-per-person rule is a later task; for now a new family shows "review".
-      status: "review",
+      status: statusFor(input.members, input.income),
     };
     families.push(family);
 
