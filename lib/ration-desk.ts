@@ -60,6 +60,11 @@ export function maskCnic(cnic: string): string {
   return `${text.slice(0, 5)}-*******-${text.slice(14)}`;
 }
 
+/** One ration package for a family of this size: 1 to 4 members is small, 5 or more is large. */
+export function getPackage(members: number): Record<Item, number> {
+  throw new Error("Not built yet");
+}
+
 /** A CNIC is 5 digits, a dash, 7 digits, a dash, then 1 digit. */
 const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
 
