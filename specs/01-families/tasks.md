@@ -13,7 +13,7 @@
 - [x] 7 (R4): Write 4 area tests: R4-a to R4-d | Files: tests/01-families.test.ts | Done when: all 4 run and fail
 - [x] 8 (R4): Build the area check against the 5 areas, after trimming spaces | Files: lib/ration-desk.ts | Done when: R4-a to R4-d pass
 - [x] 9 (R5): Write 5 members tests: R5-a to R5-e | Files: tests/01-families.test.ts | Done when: all 5 run and fail
-- [ ] 10 (R5): Build the members check: whole number from 1 to 20 | Files: lib/ration-desk.ts | Done when: R5-a to R5-e pass
+- [x] 10 (R5): Build the members check: whole number from 1 to 20 | Files: lib/ration-desk.ts | Done when: R5-a to R5-e pass
 - [x] 11 (R6): Write 4 income tests: R6-a to R6-d | Files: tests/01-families.test.ts | Done when: all 4 run and fail
 - [ ] 12 (R6): Build the income check: whole number, 0 or more | Files: lib/ration-desk.ts | Done when: R6-b, R6-c and R6-d pass (R6-a waits for the status task)
 - [x] 13 (R7): Write 2 duplicate tests: R7-a, R7-b | Files: tests/01-families.test.ts | Done when: both run and fail
