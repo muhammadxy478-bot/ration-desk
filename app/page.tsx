@@ -11,6 +11,9 @@ export default function Home() {
         <li>
           <Link href="/stock">Stock</Link> — add the stock that arrives and see what is left.
         </li>
+        <li>
+          <Link href="/distribution">Distribution</Link> — give the monthly ration and see the slip.
+        </li>
       </ul>
     </main>
   );
