@@ -1,8 +1,17 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main>
       <h1>Ration Desk</h1>
-      <p>Not built yet. First write AGENTS.md, then the spec for your first feature.</p>
+      <p>Register families, add stock, and give out ration.</p>
+
+      <h2>Screens</h2>
+      <ul>
+        <li>
+          <Link href="/stock">Stock</Link> — add the stock that arrives and see what is left.
+        </li>
+      </ul>
     </main>
   );
 }

@@ -60,15 +60,29 @@ export function maskCnic(cnic: string): string {
   return `${text.slice(0, 5)}-*******-${text.slice(14)}`;
 }
 
+/** One ration package for a family of this size: 1 to 4 members is small, 5 or more is large. */
+export function getPackage(members: number): Record<Item, number> {
+  if (members <= 4) return { flour: 10, rice: 5, sugar: 2, oil: 2, daal: 2 };
+  return { flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 };
+}
+
 /** A CNIC is 5 digits, a dash, 7 digits, a dash, then 1 digit. */
 const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
 
 /** A phone is 11 digits and starts with 03. */
 const PHONE_PATTERN = /^03\d{9}$/;
 
+/** An item is running low when its stock is 10 or less (kg or litres). */
+const LOW_STOCK_LIMIT = 10;
+
 /** True when the text is one of the five areas. */
 function isArea(value: string): value is Area {
   return (AREAS as readonly string[]).includes(value);
+}
+
+/** True when the text is one of the five stock items. */
+function isItem(value: string): value is Item {
+  return (ITEMS as readonly string[]).includes(value);
 }
 
 /** Family members must be a whole number from 1 to 20. */
@@ -96,6 +110,23 @@ function readFamilies(saved: unknown): Family[] {
   return Array.isArray(families) ? (families as Family[]) : [];
 }
 
+/** Reads the stock from saved data. A missing item or a bad number starts at 0. */
+function readStock(saved: unknown): Record<Item, number> {
+  const savedStock =
+    typeof saved === "object" && saved !== null ? (saved as { stock?: unknown }).stock : undefined;
+  const counts =
+    typeof savedStock === "object" && savedStock !== null
+      ? (savedStock as Record<string, unknown>)
+      : {};
+
+  const stock = {} as Record<Item, number>;
+  for (const item of ITEMS) {
+    const value = counts[item];
+    stock[item] = typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : 0;
+  }
+  return stock;
+}
+
 /**
  * Makes a desk. With saved data (from getData), it continues from that data.
  * Each desk keeps its own data: two desks never share families, stock or slips.
@@ -105,6 +136,8 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     typeof saved === "object" && saved !== null ? { ...(saved as Record<string, unknown>) } : {};
   const families = readFamilies(saved);
   data.families = families;
+  const stock = readStock(saved);
+  data.stock = stock;
 
   function notBuiltYet(): never {
     throw new Error("Not built yet");
@@ -161,6 +194,26 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     return findFamily(cnic);
   }
 
+  function getStock(): Record<Item, number> {
+    return { ...stock };
+  }
+
+  function addStock(item: string, quantity: number): Result {
+    if (!isItem(item)) {
+      return { ok: false, error: `Item must be one of: ${ITEMS.join(", ")}.` };
+    }
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      return { ok: false, error: "Quantity must be a whole number above 0." };
+    }
+
+    stock[item] += quantity;
+    return { ok: true };
+  }
+
+  function getLowStockItems(): Item[] {
+    return ITEMS.filter((item) => stock[item] <= LOW_STOCK_LIMIT);
+  }
+
   function getData(): DeskData {
     return data;
   }
@@ -168,9 +221,9 @@ export function createRationDesk(saved?: DeskData): RationDesk {
   return {
     registerFamily,
     getFamily,
-    addStock: notBuiltYet,
-    getStock: notBuiltYet,
-    getLowStockItems: notBuiltYet,
+    addStock,
+    getStock,
+    getLowStockItems,
     distribute: notBuiltYet,
     getMonthlyReport: notBuiltYet,
     getData,
