@@ -15,7 +15,7 @@
 - [x] 9 (R5): Write 5 members tests: R5-a to R5-e | Files: tests/01-families.test.ts | Done when: all 5 run and fail
 - [x] 10 (R5): Build the members check: whole number from 1 to 20 | Files: lib/ration-desk.ts | Done when: R5-a to R5-e pass
 - [x] 11 (R6): Write 4 income tests: R6-a to R6-d | Files: tests/01-families.test.ts | Done when: all 4 run and fail
-- [ ] 12 (R6): Build the income check: whole number, 0 or more | Files: lib/ration-desk.ts | Done when: R6-b, R6-c and R6-d pass (R6-a waits for the status task)
+- [x] 12 (R6): Build the income check: whole number, 0 or more | Files: lib/ration-desk.ts | Done when: R6-b, R6-c and R6-d pass (R6-a waits for the status task)
 - [x] 13 (R7): Write 2 duplicate tests: R7-a, R7-b | Files: tests/01-families.test.ts | Done when: both run and fail
 - [ ] 14 (R7): Build the duplicate check and save a valid family | Files: lib/ration-desk.ts | Done when: R7-a and R7-b pass
 - [x] 15 (R8): Write 3 status tests at the low limit: R8-a, R8-b, R8-c | Files: tests/01-families.test.ts | Done when: all 3 run and fail

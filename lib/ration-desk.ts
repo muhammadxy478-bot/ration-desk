@@ -74,6 +74,11 @@ function isMemberCount(value: number): boolean {
   return Number.isInteger(value) && value >= 1 && value <= 20;
 }
 
+/** Monthly income must be a whole number of rupees, 0 or more. */
+function isIncome(value: number): boolean {
+  return Number.isInteger(value) && value >= 0;
+}
+
 /** Reads the family list from saved data. A missing or broken list means an empty one. */
 function readFamilies(saved: unknown): Family[] {
   if (typeof saved !== "object" || saved === null) return [];
@@ -114,6 +119,9 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     }
     if (!isMemberCount(input.members)) {
       problems.push("Family members must be a whole number from 1 to 20.");
+    }
+    if (!isIncome(input.income)) {
+      problems.push("Monthly income must be a whole number of rupees, 0 or more.");
     }
 
     if (problems.length > 0) return { ok: false, error: problems.join(" ") };
