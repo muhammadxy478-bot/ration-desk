@@ -55,7 +55,9 @@ export type RationDesk = {
 
 /** Hides the middle of a CNIC: "42101-1234567-1" becomes "42101-*******-1". */
 export function maskCnic(cnic: string): string {
-  throw new Error("Not built yet");
+  const text = cnic.trim();
+  if (!CNIC_PATTERN.test(text)) return "*****";
+  return `${text.slice(0, 5)}-*******-${text.slice(14)}`;
 }
 
 /** A CNIC is 5 digits, a dash, 7 digits, a dash, then 1 digit. */
@@ -132,7 +134,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       problems.push("Monthly income must be a whole number of rupees, 0 or more.");
     }
     if (findFamily(cnic)) {
-      problems.push("This CNIC is already registered.");
+      problems.push(`This CNIC is already registered: ${maskCnic(cnic)}.`);
     }
 
     if (problems.length > 0) return { ok: false, error: problems.join(" ") };

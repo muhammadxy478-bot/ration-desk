@@ -23,8 +23,8 @@
 - [x] 17 (R8): Write 3 status tests for no rounding and 20 members: R8-g, R8-h, R8-i | Files: tests/01-families.test.ts | Done when: all 3 run and fail
 - [x] 18 (R8): Build the status from exact income / members, compared with 8000 and 12000 | Files: lib/ration-desk.ts | Done when: all 9 R8 tests pass, and R1-a and R6-a now pass too
 - [x] 19 (R9): Write 2 masking tests: R9-b, R9-c | Files: tests/01-families.test.ts | Done when: both run and fail
-- [ ] 20 (R9): Build maskCnic and use it in the duplicate message | Files: lib/ration-desk.ts | Done when: R9-b and R9-c pass
-- [ ] 21 (R10): Write 3 tests: R10-a, R10-b, R10-c | Files: tests/01-families.test.ts | Done when: the 3 tests pass; if one fails, fix the problem order or the message, not the test
+- [x] 20 (R9): Build maskCnic and use it in the duplicate message | Files: lib/ration-desk.ts | Done when: R9-b and R9-c pass
+- [x] 21 (R10): Write 3 tests: R10-a, R10-b, R10-c | Files: tests/01-families.test.ts | Done when: the 3 tests pass; if one fails, fix the problem order or the message, not the test
 - [ ] 22 (R1, R9, R10): Build the Families screen: form, one message area, list with masked CNIC and status | Files: app/families/page.tsx | Done when: a family can be registered by hand, the masked CNIC and status show, and a bad phone shows one message and adds nothing
 - [ ] 23 (R1, R9): Save families in localStorage and show them after a refresh | Files: app/families/page.tsx | Done when: families are still there after F5 and no full CNIC is visible anywhere on the page
 - [ ] 24 (R9): Add the R9-a test: the row text equals maskCnic output, and check the page by hand | Files: tests/01-families.test.ts | Done when: R9-a passes and the browser list shows 42101-*******-1
