@@ -76,6 +76,11 @@ function isArea(value: string): value is Area {
   return (AREAS as readonly string[]).includes(value);
 }
 
+/** True when the text is one of the five stock items. */
+function isItem(value: string): value is Item {
+  return (ITEMS as readonly string[]).includes(value);
+}
+
 /** Family members must be a whole number from 1 to 20. */
 function isMemberCount(value: number): boolean {
   return Number.isInteger(value) && value >= 1 && value <= 20;
@@ -189,6 +194,18 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     return { ...stock };
   }
 
+  function addStock(item: string, quantity: number): Result {
+    if (!isItem(item)) {
+      return { ok: false, error: `Item must be one of: ${ITEMS.join(", ")}.` };
+    }
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      return { ok: false, error: "Quantity must be a whole number above 0." };
+    }
+
+    stock[item] += quantity;
+    return { ok: true };
+  }
+
   function getData(): DeskData {
     return data;
   }
@@ -196,7 +213,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
   return {
     registerFamily,
     getFamily,
-    addStock: notBuiltYet,
+    addStock,
     getStock,
     getLowStockItems: notBuiltYet,
     distribute: notBuiltYet,
