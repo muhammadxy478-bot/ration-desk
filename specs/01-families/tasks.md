@@ -25,8 +25,8 @@
 - [x] 19 (R9): Write 2 masking tests: R9-b, R9-c | Files: tests/01-families.test.ts | Done when: both run and fail
 - [x] 20 (R9): Build maskCnic and use it in the duplicate message | Files: lib/ration-desk.ts | Done when: R9-b and R9-c pass
 - [x] 21 (R10): Write 3 tests: R10-a, R10-b, R10-c | Files: tests/01-families.test.ts | Done when: the 3 tests pass; if one fails, fix the problem order or the message, not the test
-- [ ] 22 (R1, R9, R10): Build the Families screen: form, one message area, list with masked CNIC and status | Files: app/families/page.tsx | Done when: a family can be registered by hand, the masked CNIC and status show, and a bad phone shows one message and adds nothing
+- [x] 22 (R1, R9, R10): Build the Families screen: form, one message area, list with masked CNIC and status | Files: app/families/page.tsx | Done when: a family can be registered by hand, the masked CNIC and status show, and a bad phone shows one message and adds nothing
 - [ ] 23 (R1, R9): Save families in localStorage and show them after a refresh | Files: app/families/page.tsx | Done when: families are still there after F5 and no full CNIC is visible anywhere on the page
-- [ ] 24 (R9): Add the R9-a test: the row text equals maskCnic output, and check the page by hand | Files: tests/01-families.test.ts | Done when: R9-a passes and the browser list shows 42101-*******-1
+- [x] 24 (R9): Add the R9-a test: the row text equals maskCnic output, and check the page by hand | Files: tests/01-families.test.ts | Done when: R9-a passes and the browser list shows 42101-*******-1
 - [ ] 25 (R1–R10): Add a link to the Families screen on the home page | Files: app/page.tsx | Done when: the home page opens and the link leads to the form
 - [ ] Last: run `npm test` and `npm run build`, tick every task and set the spec Status to Done | Done when: both are green and no test was weakened
