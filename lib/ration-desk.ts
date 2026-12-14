@@ -61,6 +61,9 @@ export function maskCnic(cnic: string): string {
 /** A CNIC is 5 digits, a dash, 7 digits, a dash, then 1 digit. */
 const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
 
+/** A phone is 11 digits and starts with 03. */
+const PHONE_PATTERN = /^03\d{9}$/;
+
 /** Reads the family list from saved data. A missing or broken list means an empty one. */
 function readFamilies(saved: unknown): Family[] {
   if (typeof saved !== "object" || saved === null) return [];
@@ -85,11 +88,15 @@ export function createRationDesk(saved?: DeskData): RationDesk {
   function registerFamily(input: FamilyInput): Result<{ status: Status }> {
     const name = input.name.trim();
     const cnic = input.cnic.trim();
+    const phone = input.phone.trim();
     const problems: string[] = [];
 
     if (name === "") problems.push("Name of the head of the family is needed.");
     if (!CNIC_PATTERN.test(cnic)) {
       problems.push("CNIC must be 5 digits, a dash, 7 digits, a dash, then 1 digit.");
+    }
+    if (!PHONE_PATTERN.test(phone)) {
+      problems.push("Phone must be 11 digits and start with 03.");
     }
 
     if (problems.length > 0) return { ok: false, error: problems.join(" ") };
@@ -98,7 +105,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       ...input,
       name,
       cnic,
-      phone: input.phone.trim(),
+      phone,
       area: input.area.trim(),
       // The income-per-person rule is a later task; for now a new family shows "review".
       status: "review",
