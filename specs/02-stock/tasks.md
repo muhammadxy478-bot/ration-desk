@@ -10,7 +10,7 @@
 - [x] 4 (R11, R12, R15): Build addStock: item must be one of the five, quantity a whole number above 0, a refused add changes nothing | Files: lib/ration-desk.ts | Done when: all 11 tests from task 3 pass and no earlier test breaks
 - [x] 5 (R13): Add the new getPackage name and its input and output to the contract as "Not built yet", and record it in AGENTS.md section 10 | Files: lib/ration-desk.ts, AGENTS.md | Done when: `npx tsc --noEmit` passes and every existing test still passes
 - [x] 6 (R13): Write 4 package tests: R13-a to R13-d | Files: tests/02-stock.test.ts | Done when: all 4 run and fail with "Not built yet"
-- [ ] 7 (R13): Build getPackage: 1 to 4 members small (10/5/2/2/2), 5 or more large (20/10/4/4/4) | Files: lib/ration-desk.ts | Done when: R13-a to R13-d pass
+- [x] 7 (R13): Build getPackage: 1 to 4 members small (10/5/2/2/2), 5 or more large (20/10/4/4/4) | Files: lib/ration-desk.ts | Done when: R13-a to R13-d pass
 - [x] 8 (R14): Write 7 low stock tests: R14-a to R14-g | Files: tests/02-stock.test.ts | Done when: all 7 run and fail
 - [ ] 9 (R14): Build getLowStockItems: stock 10 or less, every low item, in ITEMS order | Files: lib/ration-desk.ts | Done when: R14-a to R14-g pass
 - [ ] 10 (R11, R12, R14): Build the Stock screen: item dropdown with units, quantity, Add, one message area, table of five items, warning for every low item | Files: app/stock/page.tsx | Done when: by hand, adding 10 kg flour shows 10 with a low warning, adding 5 more shows 15 with no warning, a bad quantity shows one message and changes nothing, and all five items show their units

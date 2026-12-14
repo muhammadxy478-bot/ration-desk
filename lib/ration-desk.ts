@@ -62,7 +62,8 @@ export function maskCnic(cnic: string): string {
 
 /** One ration package for a family of this size: 1 to 4 members is small, 5 or more is large. */
 export function getPackage(members: number): Record<Item, number> {
-  throw new Error("Not built yet");
+  if (members <= 4) return { flour: 10, rice: 5, sugar: 2, oil: 2, daal: 2 };
+  return { flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 };
 }
 
 /** A CNIC is 5 digits, a dash, 7 digits, a dash, then 1 digit. */
