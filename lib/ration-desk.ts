@@ -72,6 +72,9 @@ const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
 /** A phone is 11 digits and starts with 03. */
 const PHONE_PATTERN = /^03\d{9}$/;
 
+/** An item is running low when its stock is 10 or less (kg or litres). */
+const LOW_STOCK_LIMIT = 10;
+
 /** True when the text is one of the five areas. */
 function isArea(value: string): value is Area {
   return (AREAS as readonly string[]).includes(value);
@@ -207,6 +210,10 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     return { ok: true };
   }
 
+  function getLowStockItems(): Item[] {
+    return ITEMS.filter((item) => stock[item] <= LOW_STOCK_LIMIT);
+  }
+
   function getData(): DeskData {
     return data;
   }
@@ -216,7 +223,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     getFamily,
     addStock,
     getStock,
-    getLowStockItems: notBuiltYet,
+    getLowStockItems,
     distribute: notBuiltYet,
     getMonthlyReport: notBuiltYet,
     getData,
