@@ -1,11 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ITEMS, createRationDesk } from "@/lib/ration-desk";
-import type { Item } from "@/lib/ration-desk";
+import type { DeskData, Item, RationDesk } from "@/lib/ration-desk";
 
 // The Stock screen. It only shows the form and the table; every check lives in
 // lib/ration-desk.ts. The warning shows every item that is running low.
+//
+// The whole desk object is saved in the browser after every add, so stock
+// survives a refresh and the families list saved by the Families screen is
+// never dropped. Both screens must use the same key.
+
+const STORAGE_KEY = "ration-desk";
+
+/** Reads the saved desk object. A missing, broken or blocked store means "no data". */
+function loadSaved(): DeskData | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const text = window.localStorage.getItem(STORAGE_KEY);
+    return text === null ? undefined : JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
 
 const UNITS: Record<Item, string> = {
   flour: "kg",
@@ -32,12 +49,32 @@ function toNumber(text: string): number {
 }
 
 export default function StockPage() {
-  const [desk] = useState(() => createRationDesk());
+  const [desk, setDesk] = useState<RationDesk>(() => createRationDesk());
   const [stock, setStock] = useState(() => desk.getStock());
   const [lowItems, setLowItems] = useState(() => desk.getLowStockItems());
+  const [ready, setReady] = useState(false);
   const [item, setItem] = useState<Item>(ITEMS[0]);
   const [quantity, setQuantity] = useState("");
   const [message, setMessage] = useState<Message | null>(null);
+
+  // Load the saved desk after the page opens, so the server-rendered page and
+  // the first browser render always match.
+  useEffect(() => {
+    const loaded = createRationDesk(loadSaved());
+    setDesk(loaded);
+    setStock(loaded.getStock());
+    setLowItems(loaded.getLowStockItems());
+    setReady(true);
+  }, []);
+
+  /** Saves the whole desk object, so the families list stays in the browser too. */
+  function save(current: RationDesk) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(current.getData()));
+    } catch {
+      // If the browser blocks storage, the stock still shows in this tab.
+    }
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,6 +95,7 @@ export default function StockPage() {
       text: `Added ${amount} ${UNITS[item]} of ${LABELS[item]}. ${LABELS[item]} is now ${now} ${UNITS[item]}.`,
     });
     setQuantity("");
+    save(desk);
   }
 
   return (
@@ -113,34 +151,40 @@ export default function StockPage() {
       </form>
 
       <h2>What is left</h2>
-      {lowItems.length > 0 ? (
-        <p style={{ color: "#a3231b" }}>
-          Running low: {lowItems.map((name) => `${LABELS[name]} (${stock[name]} ${UNITS[name]})`).join(", ")}.
-        </p>
-      ) : (
-        <p>No item is running low.</p>
-      )}
+      {ready ? (
+        <>
+          {lowItems.length > 0 ? (
+            <p style={{ color: "#a3231b" }}>
+              Running low: {lowItems.map((name) => `${LABELS[name]} (${stock[name]} ${UNITS[name]})`).join(", ")}.
+            </p>
+          ) : (
+            <p>No item is running low.</p>
+          )}
 
-      <table>
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Stock</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ITEMS.map((name) => (
-            <tr key={name}>
-              <td>{LABELS[name]}</td>
-              <td>
-                {stock[name]} {UNITS[name]}
-              </td>
-              <td>{lowItems.includes(name) ? "Running low" : "OK"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Stock</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ITEMS.map((name) => (
+                <tr key={name}>
+                  <td>{LABELS[name]}</td>
+                  <td>
+                    {stock[name]} {UNITS[name]}
+                  </td>
+                  <td>{lowItems.includes(name) ? "Running low" : "OK"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      ) : (
+        <p>Loading stock...</p>
+      )}
     </main>
   );
 }
