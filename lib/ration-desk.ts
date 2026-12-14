@@ -58,10 +58,66 @@ export function maskCnic(cnic: string): string {
   throw new Error("Not built yet");
 }
 
+/** Reads the family list from saved data. A missing or broken list means an empty one. */
+function readFamilies(saved: unknown): Family[] {
+  if (typeof saved !== "object" || saved === null) return [];
+  const { families } = saved as { families?: unknown };
+  return Array.isArray(families) ? (families as Family[]) : [];
+}
+
 /**
  * Makes a desk. With saved data (from getData), it continues from that data.
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  throw new Error("Not built yet");
+  const data: Record<string, unknown> =
+    typeof saved === "object" && saved !== null ? { ...(saved as Record<string, unknown>) } : {};
+  const families = readFamilies(saved);
+  data.families = families;
+
+  function notBuiltYet(): never {
+    throw new Error("Not built yet");
+  }
+
+  function registerFamily(input: FamilyInput): Result<{ status: Status }> {
+    const name = input.name.trim();
+    const problems: string[] = [];
+
+    if (name === "") problems.push("Name of the head of the family is needed.");
+
+    if (problems.length > 0) return { ok: false, error: problems.join(" ") };
+
+    const family: Family = {
+      ...input,
+      name,
+      cnic: input.cnic.trim(),
+      phone: input.phone.trim(),
+      area: input.area.trim(),
+      // The income-per-person rule is a later task; for now a new family shows "review".
+      status: "review",
+    };
+    families.push(family);
+
+    return { ok: true, status: family.status };
+  }
+
+  function getFamily(cnic: string): Family | undefined {
+    const wanted = cnic.trim();
+    return families.find((family) => family.cnic === wanted);
+  }
+
+  function getData(): DeskData {
+    return data;
+  }
+
+  return {
+    registerFamily,
+    getFamily,
+    addStock: notBuiltYet,
+    getStock: notBuiltYet,
+    getLowStockItems: notBuiltYet,
+    distribute: notBuiltYet,
+    getMonthlyReport: notBuiltYet,
+    getData,
+  };
 }
