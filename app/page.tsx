@@ -14,6 +14,9 @@ export default function Home() {
         <li>
           <Link href="/distribution">Distribution</Link> — give the monthly ration and see the slip.
         </li>
+        <li>
+          <Link href="/report">Monthly report</Link> — see who got ration and download the month as a CSV.
+        </li>
       </ul>
     </main>
   );
