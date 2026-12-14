@@ -55,7 +55,45 @@ export type RationDesk = {
 
 /** Hides the middle of a CNIC: "42101-1234567-1" becomes "42101-*******-1". */
 export function maskCnic(cnic: string): string {
-  throw new Error("Not built yet");
+  const text = cnic.trim();
+  if (!CNIC_PATTERN.test(text)) return "*****";
+  return `${text.slice(0, 5)}-*******-${text.slice(14)}`;
+}
+
+/** A CNIC is 5 digits, a dash, 7 digits, a dash, then 1 digit. */
+const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
+
+/** A phone is 11 digits and starts with 03. */
+const PHONE_PATTERN = /^03\d{9}$/;
+
+/** True when the text is one of the five areas. */
+function isArea(value: string): value is Area {
+  return (AREAS as readonly string[]).includes(value);
+}
+
+/** Family members must be a whole number from 1 to 20. */
+function isMemberCount(value: number): boolean {
+  return Number.isInteger(value) && value >= 1 && value <= 20;
+}
+
+/** Monthly income must be a whole number of rupees, 0 or more. */
+function isIncome(value: number): boolean {
+  return Number.isInteger(value) && value >= 0;
+}
+
+/** The status comes from income per person, exact and never rounded. */
+function statusFor(members: number, income: number): Status {
+  const perPerson = income / members;
+  if (perPerson <= 8000) return "eligible";
+  if (perPerson <= 12000) return "review";
+  return "not_eligible";
+}
+
+/** Reads the family list from saved data. A missing or broken list means an empty one. */
+function readFamilies(saved: unknown): Family[] {
+  if (typeof saved !== "object" || saved === null) return [];
+  const { families } = saved as { families?: unknown };
+  return Array.isArray(families) ? (families as Family[]) : [];
 }
 
 /**
@@ -63,5 +101,78 @@ export function maskCnic(cnic: string): string {
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  throw new Error("Not built yet");
+  const data: Record<string, unknown> =
+    typeof saved === "object" && saved !== null ? { ...(saved as Record<string, unknown>) } : {};
+  const families = readFamilies(saved);
+  data.families = families;
+
+  function notBuiltYet(): never {
+    throw new Error("Not built yet");
+  }
+
+  function registerFamily(input: FamilyInput): Result<{ status: Status }> {
+    const name = input.name.trim();
+    const cnic = input.cnic.trim();
+    const phone = input.phone.trim();
+    const area = input.area.trim();
+    const problems: string[] = [];
+
+    if (name === "") problems.push("Name of the head of the family is needed.");
+    if (!CNIC_PATTERN.test(cnic)) {
+      problems.push("CNIC must be 5 digits, a dash, 7 digits, a dash, then 1 digit.");
+    }
+    if (!PHONE_PATTERN.test(phone)) {
+      problems.push("Phone must be 11 digits and start with 03.");
+    }
+    if (!isArea(area)) {
+      problems.push(`Area must be one of: ${AREAS.join(", ")}.`);
+    }
+    if (!isMemberCount(input.members)) {
+      problems.push("Family members must be a whole number from 1 to 20.");
+    }
+    if (!isIncome(input.income)) {
+      problems.push("Monthly income must be a whole number of rupees, 0 or more.");
+    }
+    if (findFamily(cnic)) {
+      problems.push(`This CNIC is already registered: ${maskCnic(cnic)}.`);
+    }
+
+    if (problems.length > 0) return { ok: false, error: problems.join(" ") };
+
+    const family: Family = {
+      ...input,
+      name,
+      cnic,
+      phone,
+      area,
+      status: statusFor(input.members, input.income),
+    };
+    families.push(family);
+
+    return { ok: true, status: family.status };
+  }
+
+  function findFamily(cnic: string): Family | undefined {
+    const wanted = cnic.trim();
+    return families.find((family) => family.cnic === wanted);
+  }
+
+  function getFamily(cnic: string): Family | undefined {
+    return findFamily(cnic);
+  }
+
+  function getData(): DeskData {
+    return data;
+  }
+
+  return {
+    registerFamily,
+    getFamily,
+    addStock: notBuiltYet,
+    getStock: notBuiltYet,
+    getLowStockItems: notBuiltYet,
+    distribute: notBuiltYet,
+    getMonthlyReport: notBuiltYet,
+    getData,
+  };
 }
