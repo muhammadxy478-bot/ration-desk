@@ -27,6 +27,9 @@ const LABELS: Record<Item, string> = {
 
 type Message = { kind: "good" | "bad"; text: string };
 
+/** The newest saved ration, shown after a refresh. */
+type LastRation = { slip: string; date: string; cnic: string };
+
 /** Today as YYYY-MM-DD, worked out in the page because the rules never read the clock. */
 function todayText(): string {
   const now = new Date();
@@ -46,6 +49,18 @@ function loadSaved(): DeskData | undefined {
   }
 }
 
+/** The newest saved ration, if the saved data has one this page can read. */
+function lastRationOf(data: DeskData): LastRation | undefined {
+  if (typeof data !== "object" || data === null) return undefined;
+  const list = (data as { rations?: unknown }).rations;
+  if (!Array.isArray(list) || list.length === 0) return undefined;
+
+  const last = list[list.length - 1] as Record<string, unknown>;
+  if (typeof last.slip !== "string" || typeof last.date !== "string") return undefined;
+  if (typeof last.cnic !== "string") return undefined;
+  return { slip: last.slip, date: last.date, cnic: last.cnic };
+}
+
 export default function DistributionPage() {
   const [desk, setDesk] = useState<RationDesk>(() => createRationDesk());
   const [stock, setStock] = useState(() => desk.getStock());
@@ -55,6 +70,7 @@ export default function DistributionPage() {
   const [date, setDate] = useState("");
   const [message, setMessage] = useState<Message | null>(null);
   const [given, setGiven] = useState<{ slip: string; package: Record<Item, number> } | null>(null);
+  const [lastRation, setLastRation] = useState<LastRation | undefined>(undefined);
 
   // Load the saved desk after the page opens, so the server render and the
   // first browser render always match. The date box starts at today.
@@ -63,6 +79,7 @@ export default function DistributionPage() {
     setDesk(loaded);
     setStock(loaded.getStock());
     setLowItems(loaded.getLowStockItems());
+    setLastRation(lastRationOf(loaded.getData()));
     setDate(todayText());
     setReady(true);
   }, []);
@@ -95,6 +112,11 @@ export default function DistributionPage() {
       text: `Gave the ration package to ${family?.name ?? "the family"}. Slip ${result.slip}.`,
     });
     setGiven({ slip: result.slip, package: result.package });
+    setLastRation({
+      slip: result.slip,
+      date: date.trim(),
+      cnic: family?.cnic ?? cnic.trim(),
+    });
     setCnic("");
     save(desk);
   }
@@ -123,6 +145,13 @@ export default function DistributionPage() {
         <p>
           Slip {given.slip} —{" "}
           {ITEMS.map((item) => `${LABELS[item]} ${given.package[item]} ${UNITS[item]}`).join(", ")}.
+        </p>
+      ) : null}
+
+      {!given && lastRation ? (
+        <p>
+          Last ration: slip {lastRation.slip} for{" "}
+          {desk.getFamily(lastRation.cnic)?.name ?? "a family"} on {lastRation.date}.
         </p>
       ) : null}
 
