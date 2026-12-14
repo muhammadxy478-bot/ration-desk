@@ -97,6 +97,20 @@ function monthOf(date: string): string {
   return date.slice(0, 7);
 }
 
+/** A month is 4 digits, a dash, then a month number from 01 to 12. */
+function isRealMonth(text: string): boolean {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(text);
+}
+
+/** A report with nothing in it: every area 0, every item 0, no families listed. */
+function emptyReport(): MonthlyReport {
+  const byArea = {} as Record<Area, number>;
+  for (const area of AREAS) byArea[area] = 0;
+  const stockUsed = {} as Record<Item, number>;
+  for (const item of ITEMS) stockUsed[item] = 0;
+  return { familiesServed: 0, byArea, stockUsed, notServed: [] };
+}
+
 /** One ration that was given: its slip, its day, the family and the package. */
 type Ration = {
   slip: string;
@@ -317,6 +331,32 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     return { ok: true, slip, package: { ...pack } };
   }
 
+  /** One month's figures. A month that is not real gives an empty report. */
+  function getMonthlyReport(month: string): MonthlyReport {
+    const wanted = month.trim();
+    if (!isRealMonth(wanted)) return emptyReport();
+
+    const report = emptyReport();
+    for (const family of families) {
+      const served = rations.some(
+        (ration) => ration.cnic === family.cnic && monthOf(ration.date) === wanted,
+      );
+      if (served) {
+        report.familiesServed += 1;
+        if (isArea(family.area)) report.byArea[family.area] += 1;
+      } else if (family.status === "eligible") {
+        report.notServed.push(family.cnic);
+      }
+    }
+
+    for (const ration of rations) {
+      if (monthOf(ration.date) !== wanted) continue;
+      for (const item of ITEMS) report.stockUsed[item] += ration.package[item];
+    }
+
+    return report;
+  }
+
   function getData(): DeskData {
     return data;
   }
@@ -328,7 +368,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     getStock,
     getLowStockItems,
     distribute,
-    getMonthlyReport: notBuiltYet,
+    getMonthlyReport,
     getMonthlyReportCsv: notBuiltYet,
     getData,
   };
