@@ -39,6 +39,9 @@ export type MonthlyReport = {
   notServed: string[]; // CNICs of eligible families not served in this month, in the order they were registered
 };
 
+/** The CSV of one month's report: the name of the file and its text. */
+export type MonthlyReportCsv = { filename: string; text: string };
+
 /** All saved data. The page saves this (for example in localStorage) and gives it back next time. */
 export type DeskData = unknown;
 
@@ -50,6 +53,7 @@ export type RationDesk = {
   getLowStockItems(): Item[];
   distribute(cnic: string, date: string): Result<{ slip: string; package: Record<Item, number> }>; // date like "2026-12-14"
   getMonthlyReport(month: string): MonthlyReport; // month like "2026-12"
+  getMonthlyReportCsv(month: string): MonthlyReportCsv; // month like "2026-12"
   getData(): DeskData;
 };
 
@@ -91,6 +95,41 @@ function isRealDate(text: string): boolean {
 /** The month of a date: "2026-12-14" becomes "2026-12". */
 function monthOf(date: string): string {
   return date.slice(0, 7);
+}
+
+/** A month is 4 digits, a dash, then a month number from 01 to 12. */
+function isRealMonth(text: string): boolean {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(text);
+}
+
+/** A report with nothing in it: every area 0, every item 0, no families listed. */
+function emptyReport(): MonthlyReport {
+  const byArea = {} as Record<Area, number>;
+  for (const area of AREAS) byArea[area] = 0;
+  const stockUsed = {} as Record<Item, number>;
+  for (const item of ITEMS) stockUsed[item] = 0;
+  return { familiesServed: 0, byArea, stockUsed, notServed: [] };
+}
+
+/** The stock row label for each item, with its unit. */
+const STOCK_LABELS: Record<Item, string> = {
+  flour: "Flour (kg)",
+  rice: "Rice (kg)",
+  sugar: "Sugar (kg)",
+  oil: "Oil (litres)",
+  daal: "Daal (kg)",
+};
+
+/** One CSV field, wrapped in quotes when it contains a comma, a quote or a newline. */
+function csvField(value: string | number): string {
+  const text = String(value);
+  if (!/[",\n\r]/.test(text)) return text;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+/** One CSV row from its fields. */
+function csvRow(fields: (string | number)[]): string {
+  return fields.map(csvField).join(",");
 }
 
 /** One ration that was given: its slip, its day, the family and the package. */
@@ -193,10 +232,6 @@ export function createRationDesk(saved?: DeskData): RationDesk {
   data.stock = stock;
   const rations = readRations(saved);
   data.rations = rations;
-
-  function notBuiltYet(): never {
-    throw new Error("Not built yet");
-  }
 
   function registerFamily(input: FamilyInput): Result<{ status: Status }> {
     const name = input.name.trim();
@@ -313,6 +348,54 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     return { ok: true, slip, package: { ...pack } };
   }
 
+  /** One month's figures. A month that is not real gives an empty report. */
+  function getMonthlyReport(month: string): MonthlyReport {
+    const wanted = month.trim();
+    if (!isRealMonth(wanted)) return emptyReport();
+
+    const report = emptyReport();
+    for (const family of families) {
+      const served = rations.some(
+        (ration) => ration.cnic === family.cnic && monthOf(ration.date) === wanted,
+      );
+      if (served) {
+        report.familiesServed += 1;
+        if (isArea(family.area)) report.byArea[family.area] += 1;
+      } else if (family.status === "eligible") {
+        report.notServed.push(family.cnic);
+      }
+    }
+
+    for (const ration of rations) {
+      if (monthOf(ration.date) !== wanted) continue;
+      for (const item of ITEMS) report.stockUsed[item] += ration.package[item];
+    }
+
+    return report;
+  }
+
+  /** The same figures as a CSV file, with every CNIC masked. */
+  function getMonthlyReportCsv(month: string): MonthlyReportCsv {
+    const wanted = month.trim();
+    const report = getMonthlyReport(wanted);
+    const rows: string[] = [csvRow(["Section", "Item", "Value"])];
+
+    rows.push(csvRow(["Summary", "Families served", report.familiesServed]));
+    for (const area of AREAS) {
+      rows.push(csvRow(["By area", area, report.byArea[area]]));
+    }
+    for (const item of ITEMS) {
+      rows.push(csvRow(["Stock used", STOCK_LABELS[item], report.stockUsed[item]]));
+    }
+    for (const cnic of report.notServed) {
+      const family = findFamily(cnic);
+      const label = family ? `${family.name} (${maskCnic(cnic)})` : maskCnic(cnic);
+      rows.push(csvRow(["Not served", label, family ? family.area : ""]));
+    }
+
+    return { filename: `ration-report-${wanted}.csv`, text: rows.join("\n") };
+  }
+
   function getData(): DeskData {
     return data;
   }
@@ -324,7 +407,8 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     getStock,
     getLowStockItems,
     distribute,
-    getMonthlyReport: notBuiltYet,
+    getMonthlyReport,
+    getMonthlyReportCsv,
     getData,
   };
 }
