@@ -75,6 +75,46 @@ const PHONE_PATTERN = /^03\d{9}$/;
 /** An item is running low when its stock is 10 or less (kg or litres). */
 const LOW_STOCK_LIMIT = 10;
 
+/** The date must be a real calendar day written as YYYY-MM-DD. */
+function isRealDate(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const year = Number(text.slice(0, 4));
+  const month = Number(text.slice(5, 7));
+  const day = Number(text.slice(8, 10));
+  if (month < 1 || month > 12) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
+}
+
+/** The month of a date: "2026-12-14" becomes "2026-12". */
+function monthOf(date: string): string {
+  return date.slice(0, 7);
+}
+
+/** One ration that was given: its slip, its day, the family and the package. */
+type Ration = {
+  slip: string;
+  date: string;
+  cnic: string;
+  package: Record<Item, number>;
+};
+
+/** True when a saved entry is a ration this desk can trust. */
+function isRation(value: unknown): value is Ration {
+  if (typeof value !== "object" || value === null) return false;
+  const ration = value as Record<string, unknown>;
+  if (typeof ration.slip !== "string" || typeof ration.date !== "string") return false;
+  if (typeof ration.cnic !== "string") return false;
+  if (typeof ration.package !== "object" || ration.package === null) return false;
+
+  const pack = ration.package as Record<string, unknown>;
+  return ITEMS.every(
+    (item) => typeof pack[item] === "number" && Number.isInteger(pack[item]) && pack[item] >= 0,
+  );
+}
+
 /** True when the text is one of the five areas. */
 function isArea(value: string): value is Area {
   return (AREAS as readonly string[]).includes(value);
@@ -127,6 +167,19 @@ function readStock(saved: unknown): Record<Item, number> {
   return stock;
 }
 
+/** Reads the rations from saved data. A missing or broken list means none. */
+function readRations(saved: unknown): Ration[] {
+  const savedRations =
+    typeof saved === "object" && saved !== null ? (saved as { rations?: unknown }).rations : undefined;
+  if (!Array.isArray(savedRations)) return [];
+  return savedRations.filter(isRation).map((ration) => ({
+    slip: ration.slip,
+    date: ration.date,
+    cnic: ration.cnic,
+    package: { ...ration.package },
+  }));
+}
+
 /**
  * Makes a desk. With saved data (from getData), it continues from that data.
  * Each desk keeps its own data: two desks never share families, stock or slips.
@@ -138,6 +191,8 @@ export function createRationDesk(saved?: DeskData): RationDesk {
   data.families = families;
   const stock = readStock(saved);
   data.stock = stock;
+  const rations = readRations(saved);
+  data.rations = rations;
 
   function notBuiltYet(): never {
     throw new Error("Not built yet");
@@ -214,6 +269,50 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     return ITEMS.filter((item) => stock[item] <= LOW_STOCK_LIMIT);
   }
 
+  function distribute(
+    cnic: string,
+    date: string,
+  ): Result<{ slip: string; package: Record<Item, number> }> {
+    const day = date.trim();
+    if (!isRealDate(day)) {
+      return { ok: false, error: "Date must be a real date like 2026-12-14." };
+    }
+
+    const family = findFamily(cnic);
+    if (!family) {
+      return { ok: false, error: "This CNIC is not registered." };
+    }
+    if (family.status === "review") {
+      return { ok: false, error: "This family is on review. A supervisor must check it first." };
+    }
+    if (family.status === "not_eligible") {
+      return { ok: false, error: "This family is not eligible for ration." };
+    }
+
+    const month = monthOf(day);
+    const givenThisMonth = rations.some(
+      (ration) => ration.cnic === family.cnic && monthOf(ration.date) === month,
+    );
+    if (givenThisMonth) {
+      return { ok: false, error: "This family already got ration this month." };
+    }
+
+    const pack = getPackage(family.members);
+    const short = ITEMS.filter((item) => stock[item] < pack[item]);
+    if (short.length > 0) {
+      return { ok: false, error: `Not enough stock: ${short.join(", ")}.` };
+    }
+
+    for (const item of ITEMS) {
+      stock[item] -= pack[item];
+    }
+    const number = rations.filter((ration) => monthOf(ration.date) === month).length + 1;
+    const slip = `${month}-${String(number).padStart(3, "0")}`;
+    rations.push({ slip, date: day, cnic: family.cnic, package: { ...pack } });
+
+    return { ok: true, slip, package: { ...pack } };
+  }
+
   function getData(): DeskData {
     return data;
   }
@@ -224,7 +323,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     addStock,
     getStock,
     getLowStockItems,
-    distribute: notBuiltYet,
+    distribute,
     getMonthlyReport: notBuiltYet,
     getData,
   };
