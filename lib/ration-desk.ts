@@ -123,6 +123,9 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     if (!isIncome(input.income)) {
       problems.push("Monthly income must be a whole number of rupees, 0 or more.");
     }
+    if (findFamily(cnic)) {
+      problems.push("This CNIC is already registered.");
+    }
 
     if (problems.length > 0) return { ok: false, error: problems.join(" ") };
 
@@ -140,9 +143,13 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     return { ok: true, status: family.status };
   }
 
-  function getFamily(cnic: string): Family | undefined {
+  function findFamily(cnic: string): Family | undefined {
     const wanted = cnic.trim();
     return families.find((family) => family.cnic === wanted);
+  }
+
+  function getFamily(cnic: string): Family | undefined {
+    return findFamily(cnic);
   }
 
   function getData(): DeskData {
