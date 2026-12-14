@@ -75,6 +75,7 @@ The lead's tests use these. They are written in `lib/ration-desk.ts`.
 - `lib/ration-desk.ts` holds the rules only. No React, no localStorage, no database code in it.
 - If a change card adds a new input, add it to `lib/ration-desk.ts` and to this list.
 - New in Feature 2 (R13): `getPackage(members: number): Record<Item, number>` returns the ration package for a family size.
+- New in Feature 4 (R26): `getMonthlyReportCsv(month: string): MonthlyReportCsv` returns `{ filename, text }`, the CSV file name and text for a month's report.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

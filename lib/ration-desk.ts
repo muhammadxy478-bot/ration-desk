@@ -39,6 +39,9 @@ export type MonthlyReport = {
   notServed: string[]; // CNICs of eligible families not served in this month, in the order they were registered
 };
 
+/** The CSV of one month's report: the name of the file and its text. */
+export type MonthlyReportCsv = { filename: string; text: string };
+
 /** All saved data. The page saves this (for example in localStorage) and gives it back next time. */
 export type DeskData = unknown;
 
@@ -50,6 +53,7 @@ export type RationDesk = {
   getLowStockItems(): Item[];
   distribute(cnic: string, date: string): Result<{ slip: string; package: Record<Item, number> }>; // date like "2026-12-14"
   getMonthlyReport(month: string): MonthlyReport; // month like "2026-12"
+  getMonthlyReportCsv(month: string): MonthlyReportCsv; // month like "2026-12"
   getData(): DeskData;
 };
 
@@ -325,6 +329,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     getLowStockItems,
     distribute,
     getMonthlyReport: notBuiltYet,
+    getMonthlyReportCsv: notBuiltYet,
     getData,
   };
 }
