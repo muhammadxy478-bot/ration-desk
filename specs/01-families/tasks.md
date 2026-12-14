@@ -7,7 +7,7 @@
 - [x] 1 (R1): Write the test file and 3 tests: R1-a, R1-b, R1-c | Files: tests/01-families.test.ts | Done when: `npm test` runs the 3 tests and they fail with "Not built yet"
 - [x] 2 (R1, R10): Build registerFamily: trim text fields, refuse a blank name, keep a family list inside the desk | Files: lib/ration-desk.ts | Done when: R1-b and R1-c pass (R1-a waits for the status task)
 - [x] 3 (R2): Write 8 CNIC tests: R2-a to R2-h | Files: tests/01-families.test.ts | Done when: all 8 run and fail
-- [ ] 4 (R2): Build the CNIC check: 5 digits, dash, 7 digits, dash, 1 digit | Files: lib/ration-desk.ts | Done when: R2-a to R2-h pass
+- [x] 4 (R2): Build the CNIC check: 5 digits, dash, 7 digits, dash, 1 digit | Files: lib/ration-desk.ts | Done when: R2-a to R2-h pass
 - [x] 5 (R3): Write 5 phone tests: R3-a to R3-e | Files: tests/01-families.test.ts | Done when: all 5 run and fail
 - [ ] 6 (R3): Build the phone check: exactly 11 digits, starts with 03 | Files: lib/ration-desk.ts | Done when: R3-a to R3-e pass
 - [x] 7 (R4): Write 4 area tests: R4-a to R4-d | Files: tests/01-families.test.ts | Done when: all 4 run and fail
