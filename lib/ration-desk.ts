@@ -64,6 +64,11 @@ const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
 /** A phone is 11 digits and starts with 03. */
 const PHONE_PATTERN = /^03\d{9}$/;
 
+/** True when the text is one of the five areas. */
+function isArea(value: string): value is Area {
+  return (AREAS as readonly string[]).includes(value);
+}
+
 /** Reads the family list from saved data. A missing or broken list means an empty one. */
 function readFamilies(saved: unknown): Family[] {
   if (typeof saved !== "object" || saved === null) return [];
@@ -89,6 +94,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     const name = input.name.trim();
     const cnic = input.cnic.trim();
     const phone = input.phone.trim();
+    const area = input.area.trim();
     const problems: string[] = [];
 
     if (name === "") problems.push("Name of the head of the family is needed.");
@@ -98,6 +104,9 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     if (!PHONE_PATTERN.test(phone)) {
       problems.push("Phone must be 11 digits and start with 03.");
     }
+    if (!isArea(area)) {
+      problems.push(`Area must be one of: ${AREAS.join(", ")}.`);
+    }
 
     if (problems.length > 0) return { ok: false, error: problems.join(" ") };
 
@@ -106,7 +115,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       name,
       cnic,
       phone,
-      area: input.area.trim(),
+      area,
       // The income-per-person rule is a later task; for now a new family shows "review".
       status: "review",
     };

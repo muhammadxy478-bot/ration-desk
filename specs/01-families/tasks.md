@@ -11,7 +11,7 @@
 - [x] 5 (R3): Write 5 phone tests: R3-a to R3-e | Files: tests/01-families.test.ts | Done when: all 5 run and fail
 - [x] 6 (R3): Build the phone check: exactly 11 digits, starts with 03 | Files: lib/ration-desk.ts | Done when: R3-a to R3-e pass
 - [x] 7 (R4): Write 4 area tests: R4-a to R4-d | Files: tests/01-families.test.ts | Done when: all 4 run and fail
-- [ ] 8 (R4): Build the area check against the 5 areas, after trimming spaces | Files: lib/ration-desk.ts | Done when: R4-a to R4-d pass
+- [x] 8 (R4): Build the area check against the 5 areas, after trimming spaces | Files: lib/ration-desk.ts | Done when: R4-a to R4-d pass
 - [x] 9 (R5): Write 5 members tests: R5-a to R5-e | Files: tests/01-families.test.ts | Done when: all 5 run and fail
 - [ ] 10 (R5): Build the members check: whole number from 1 to 20 | Files: lib/ration-desk.ts | Done when: R5-a to R5-e pass
 - [x] 11 (R6): Write 4 income tests: R6-a to R6-d | Files: tests/01-families.test.ts | Done when: all 4 run and fail
