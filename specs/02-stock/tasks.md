@@ -13,7 +13,7 @@
 - [x] 7 (R13): Build getPackage: 1 to 4 members small (10/5/2/2/2), 5 or more large (20/10/4/4/4) | Files: lib/ration-desk.ts | Done when: R13-a to R13-d pass
 - [x] 8 (R14): Write 7 low stock tests: R14-a to R14-g | Files: tests/02-stock.test.ts | Done when: all 7 run and fail
 - [x] 9 (R14): Build getLowStockItems: stock 10 or less, every low item, in ITEMS order | Files: lib/ration-desk.ts | Done when: R14-a to R14-g pass
-- [ ] 10 (R11, R12, R14): Build the Stock screen: item dropdown with units, quantity, Add, one message area, table of five items, warning for every low item | Files: app/stock/page.tsx | Done when: by hand, adding 10 kg flour shows 10 with a low warning, adding 5 more shows 15 with no warning, a bad quantity shows one message and changes nothing, and all five items show their units
+- [x] 10 (R11, R12, R14): Build the Stock screen: item dropdown with units, quantity, Add, one message area, table of five items, warning for every low item | Files: app/stock/page.tsx | Done when: by hand, adding 10 kg flour shows 10 with a low warning, adding 5 more shows 15 with no warning, a bad quantity shows one message and changes nothing, and all five items show their units
 - [ ] 11 (R11): Save stock in the browser and show it after a refresh | Files: app/stock/page.tsx | Done when: stock and warnings are still there after F5, and the saved object still has the families key
 - [ ] 12 (R11): Add a link to the Stock screen on the home page | Files: app/page.tsx | Done when: the home page opens and the link leads to the stock form
 - [ ] Last: run `npm test` and `npm run build`, tick every task and set the spec Status to Done | Done when: both are green and no test was weakened
