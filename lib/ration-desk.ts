@@ -101,6 +101,23 @@ function readFamilies(saved: unknown): Family[] {
   return Array.isArray(families) ? (families as Family[]) : [];
 }
 
+/** Reads the stock from saved data. A missing item or a bad number starts at 0. */
+function readStock(saved: unknown): Record<Item, number> {
+  const savedStock =
+    typeof saved === "object" && saved !== null ? (saved as { stock?: unknown }).stock : undefined;
+  const counts =
+    typeof savedStock === "object" && savedStock !== null
+      ? (savedStock as Record<string, unknown>)
+      : {};
+
+  const stock = {} as Record<Item, number>;
+  for (const item of ITEMS) {
+    const value = counts[item];
+    stock[item] = typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : 0;
+  }
+  return stock;
+}
+
 /**
  * Makes a desk. With saved data (from getData), it continues from that data.
  * Each desk keeps its own data: two desks never share families, stock or slips.
@@ -110,6 +127,8 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     typeof saved === "object" && saved !== null ? { ...(saved as Record<string, unknown>) } : {};
   const families = readFamilies(saved);
   data.families = families;
+  const stock = readStock(saved);
+  data.stock = stock;
 
   function notBuiltYet(): never {
     throw new Error("Not built yet");
@@ -166,6 +185,10 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     return findFamily(cnic);
   }
 
+  function getStock(): Record<Item, number> {
+    return { ...stock };
+  }
+
   function getData(): DeskData {
     return data;
   }
@@ -174,7 +197,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     registerFamily,
     getFamily,
     addStock: notBuiltYet,
-    getStock: notBuiltYet,
+    getStock,
     getLowStockItems: notBuiltYet,
     distribute: notBuiltYet,
     getMonthlyReport: notBuiltYet,
