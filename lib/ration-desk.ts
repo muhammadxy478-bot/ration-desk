@@ -111,6 +111,27 @@ function emptyReport(): MonthlyReport {
   return { familiesServed: 0, byArea, stockUsed, notServed: [] };
 }
 
+/** The stock row label for each item, with its unit. */
+const STOCK_LABELS: Record<Item, string> = {
+  flour: "Flour (kg)",
+  rice: "Rice (kg)",
+  sugar: "Sugar (kg)",
+  oil: "Oil (litres)",
+  daal: "Daal (kg)",
+};
+
+/** One CSV field, wrapped in quotes when it contains a comma, a quote or a newline. */
+function csvField(value: string | number): string {
+  const text = String(value);
+  if (!/[",\n\r]/.test(text)) return text;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+/** One CSV row from its fields. */
+function csvRow(fields: (string | number)[]): string {
+  return fields.map(csvField).join(",");
+}
+
 /** One ration that was given: its slip, its day, the family and the package. */
 type Ration = {
   slip: string;
@@ -211,10 +232,6 @@ export function createRationDesk(saved?: DeskData): RationDesk {
   data.stock = stock;
   const rations = readRations(saved);
   data.rations = rations;
-
-  function notBuiltYet(): never {
-    throw new Error("Not built yet");
-  }
 
   function registerFamily(input: FamilyInput): Result<{ status: Status }> {
     const name = input.name.trim();
@@ -357,6 +374,28 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     return report;
   }
 
+  /** The same figures as a CSV file, with every CNIC masked. */
+  function getMonthlyReportCsv(month: string): MonthlyReportCsv {
+    const wanted = month.trim();
+    const report = getMonthlyReport(wanted);
+    const rows: string[] = [csvRow(["Section", "Item", "Value"])];
+
+    rows.push(csvRow(["Summary", "Families served", report.familiesServed]));
+    for (const area of AREAS) {
+      rows.push(csvRow(["By area", area, report.byArea[area]]));
+    }
+    for (const item of ITEMS) {
+      rows.push(csvRow(["Stock used", STOCK_LABELS[item], report.stockUsed[item]]));
+    }
+    for (const cnic of report.notServed) {
+      const family = findFamily(cnic);
+      const label = family ? `${family.name} (${maskCnic(cnic)})` : maskCnic(cnic);
+      rows.push(csvRow(["Not served", label, family ? family.area : ""]));
+    }
+
+    return { filename: `ration-report-${wanted}.csv`, text: rows.join("\n") };
+  }
+
   function getData(): DeskData {
     return data;
   }
@@ -369,7 +408,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     getLowStockItems,
     distribute,
     getMonthlyReport,
-    getMonthlyReportCsv: notBuiltYet,
+    getMonthlyReportCsv,
     getData,
   };
 }
